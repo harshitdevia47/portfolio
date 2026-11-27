@@ -1,0 +1,57 @@
+---
+title: WealthAI
+year: "2026"
+order: 1
+role: Full-stack · ML
+stack: React · Express · Flask · scikit-learn
+time: Independent project
+summary: A deployed personal finance platform that categorises transactions with ML, flags anomalies, and projects goals by Monte Carlo simulation.
+plate: linear-gradient(150deg,#1d3a24,#080907 68%)
+live: ""
+repo: ""
+selfInitiated: true
+---
+
+## The problem
+
+Personal finance is fragmented, manual and static. Money sits across several banks, a broker, credit cards and wallets with no single view of net worth. Budgeting only works once transactions are labelled, but labelling hundreds of raw merchant strings a month is exhausting, so people stop and the budget dies with them. Double charges and quiet subscription price rises get noticed at month end, if at all. And conventional goal calculators still use fixed-rate compound interest, which assumes markets never move.
+
+WealthAI is a deployed platform, not a prototype: it imports transactions, labels them with a classifier, flags irregular spending against the user's own baseline, and projects savings goals stochastically rather than deterministically.
+
+## Architecture
+
+Three tiers, with the separation drawn deliberately. A React 19 SPA — Vite, Material UI — on Vercel talks only to the Express API over authenticated HTTP. The Express service on Render owns all business logic across seven routers (auth, transactions, budgets, goals, portfolio, analytics, chatbot) and fans out in two directions: to MongoDB Atlas through Mongoose, and to a Python Flask analytics microservice over an internal REST proxy.
+
+The browser never reaches the ML service. Every request authenticates at the Express layer first, which is what keeps tenant data isolated and keeps the analytics tier off the public path. All six collections carry an index on the user reference, so isolation is enforced at the data layer rather than only in the interface.
+
+## The models
+
+Four pipelines run inside the Flask service, and every one has a deterministic fallback so a new account with almost no history gets a sensible answer instead of an error.
+
+**Categorisation.** Rule tables do not generalise to merchant strings they have never seen. Descriptions are vectorised with TF-IDF — lowercased, English stop words removed, unigrams and bigrams — and classified by Multinomial Naive Bayes. On a held-out set of 52 descriptions it reaches 78.8% accuracy at 0.818 macro F1. Split by difficulty that is 96.9% where the merchant token appeared in training but the phrasing is new, and 50.0% where the merchant is absent from the corpus entirely — which is exactly the case the keyword-dictionary fallback exists to catch.
+
+**Anomaly detection.** Fixed amount thresholds throw false positives because they ignore the individual's own baseline. An Isolation Forest with 100 estimators and contamination 0.05 measures 94.3% precision and 91.0% recall, F1 0.926, on accounts with at least 15 transactions. Below that a 3σ Z-score check takes over.
+
+**Forecasting.** Ordinary least squares over monthly aggregate expenditure, validated at 6.8% mean absolute percentage error.
+
+**Projection.** Deterministic compound interest hides market risk, so goals and portfolio projections run 1,000 Monte Carlo iterations over a Gaussian return distribution and report the 10th, 50th and 90th percentile outcomes. The simulation completes in 0.9 ms — fast enough to run inline on request rather than as a batch job.
+
+## Aurelia, the conversational layer
+
+The chatbot router assembles the user's real financial context — balances, budgets, goals, recent spending — and sends it alongside the question, so answers are grounded in the account rather than in generic advice.
+
+The part I would keep in any future version: replies are not disposable. Any table or chart in an answer is extracted and pinned into a persistent Insights panel, tagged with the question that produced it, so analysis accumulates as a workspace instead of scrolling away up the history.
+
+## Engineering notes
+
+JWT bearer tokens with bcrypt hashing at salt factor 10. Market data fetched live through yfinance, falling back to cached historic closes when the upstream is unavailable. Warm end-to-end REST latency against the deployed services measures 311 ms at the median.
+
+Every figure on this page is reproduced by a committed evaluation harness, `evaluate_models.py`. None of them is rounded up.
+
+## Where it is weak
+
+78.8% is not a high number, and the reason is data volume rather than modelling: the training corpus holds 45 examples, roughly four per category. Leave-one-out cross-validation over that corpus scores 8.9% — an artefact of corpus size, since holding one example out usually removes the only occurrence of its distinguishing tokens. The held-out test set is the honest headline figure, and the keyword fallback ships precisely because the model cannot yet carry unseen merchants alone.
+
+## Status
+
+Independent project, deployed to production on Vercel and Render.

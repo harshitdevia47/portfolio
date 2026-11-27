@@ -1,0 +1,37 @@
+---
+title: Invoice Reconciliation Platform
+year: "2025"
+order: 2
+role: Front-end · Docker
+stack: React 19 · Vite · Recharts
+time: Employer project
+summary: A role-based SPA for AI invoice reconciliation, with a multi-step pipeline UI and analytics dashboards.
+plate: linear-gradient(150deg,#3a2a16,#080907 70%)
+selfInitiated: false
+---
+
+## The problem
+
+Reconciliation is a process, not a request. Documents arrive by upload, by email, or automatically; each one moves through several AI stages; and two different roles — the employee who submits and the manager who approves — need entirely different views of the same run.
+
+## What I decided
+
+One pipeline UI, three entry modes, and role as a routing concern rather than a rendering condition. Employees and managers get separate dashboards behind protected routes, so neither view has to defend itself against the other's data.
+
+## What I built
+
+A React 19 single-page app on Vite with React Router DOM v7 for protected, role-based routing. The reconciliation pipeline renders as a multi-step UI with real-time step tracking, supporting manual upload through `FormData` multipart, email-based intake and fully automated runs, coordinated through React Context.
+
+Analytics run on Recharts — invoice processing volume over time and risk distribution — alongside a reusable component set: `StatCard`, `DocumentCard`, `SlideOver` and `FilterBar`, all scoped with CSS Modules.
+
+API access goes through a single abstraction layer wrapping the native Fetch API, with environment-based configuration, unified error handling and nine endpoints spanning auth, dashboard, documents, reconciliation and email. Having one place to change meant adding the email intake mode touched one file rather than nine.
+
+Deployment is a multi-stage Dockerfile — Node 20 to build, Nginx Alpine to serve — producing a lean production image. PDF export uses jsPDF, and managers get an approve/reject workflow with comment support.
+
+## What I would measure
+
+Time from upload to resolved status, and how often managers use the comment field when rejecting — comments are the signal that the workflow is being used as designed rather than clicked through.
+
+## Status
+
+Built at my current employer, a product company in Bengaluru. Client and product names available on request.

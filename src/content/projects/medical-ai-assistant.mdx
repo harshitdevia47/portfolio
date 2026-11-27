@@ -1,0 +1,37 @@
+---
+title: Medical AI Assistant
+year: "2025"
+order: 1
+role: Front-end · TypeScript
+stack: React 19 · TypeScript · Vite
+time: Employer project
+summary: A production medical AI chatbot interface with live pipeline tracking and expandable RAG citations.
+plate: linear-gradient(150deg,#16362b,#080907 70%)
+selfInitiated: false
+---
+
+## The problem
+
+A retrieval-augmented medical assistant does a great deal of work between the question and the answer — embedding, FAQ lookup, retrieval, web search, then the model itself. If the interface hides all of that behind a spinner, a clinician has no reason to trust what comes back, and no way to tell a fast answer from a thorough one.
+
+## What I decided
+
+Show the pipeline instead of hiding it. Each stage — Embedding, FAQ, RAG, Web Search, LLM — reports its own state over server-sent events, rendered as animated step indicators. Sources are not a footnote either: retrieved figures and tables expand inline underneath the answer they support.
+
+## What I built
+
+Roughly 1,600 lines of React 19 and TypeScript on Vite. A fully responsive chat interface with animated message bubbles and a glassmorphism treatment, real-time SSE pipeline tracking through Framer Motion step indicators, and expandable citation blocks using AnimatePresence accordions for RAG-retrieved figures and tables.
+
+The autocomplete turned into its own small system: debounced input, keyboard navigation, history-aware suggestions and category tagging across more than 280 entries covering medical terms, symptoms, drug names and clinical questions.
+
+Two details took disproportionate effort and were worth it. PDF export runs through jsPDF with full markdown-to-HTML rendering — headings, tables, lists, links — and asynchronously embedded citation tables. And the typewriter animation runs on `requestAnimationFrame` with a `visibilitychange` listener, so switching browser tabs mid-answer catches up instead of stalling.
+
+Markdown tables get a dual-path renderer: a custom text parser alongside `react-markdown` with `remark-gfm`, because clinical content arrives in both shapes.
+
+## What I would measure
+
+Share of answers where a citation block is actually expanded, and completion rate on long answers with and without the typewriter effect.
+
+## Status
+
+Built at my current employer, a product company in Bengaluru. Client and product names available on request.

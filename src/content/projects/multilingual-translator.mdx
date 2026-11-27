@@ -1,0 +1,33 @@
+---
+title: Multilingual Translator
+year: "2024"
+order: 5
+role: Front-end · NLP integration
+stack: Streamlit · Python
+time: Employer project
+summary: End-to-end translation platform with voice input, language detection and summarisation.
+plate: linear-gradient(150deg,#16303a,#080907 70%)
+selfInitiated: false
+---
+
+## The problem
+
+Translation tools usually assume typed text in a known language. Real use is messier: someone speaks, the language has to be identified, the audio transcribed, the text translated, and often the result is too long to be useful without a summary.
+
+## What I decided
+
+Treat it as one continuous flow rather than four separate tools, and build the interface so each stage can fail without stranding the person using it.
+
+## What I built
+
+An end-to-end multilingual translator supporting voice input, translation and summarisation, integrating language detection, transcription and NLP-based translation models. The interface is custom CSS on Streamlit — dynamic layouts, in-browser audio recording and real-time text transformation — tuned for usability across devices rather than accepting the framework defaults.
+
+A pass over the API workflow and state management afterwards removed most of the stalls and improved stability under repeated use.
+
+## What I would measure
+
+Completion rate per stage. A drop-off between transcription and translation means the transcript is not trusted; a drop-off after translation means the summary is not earning its place.
+
+## Status
+
+Built at my current employer, a product company in Bengaluru. Client and product names available on request.

@@ -1,0 +1,74 @@
+---
+title: Live Gold & Silver Rates
+year: "2025"
+order: 2
+role: Full-stack · Mobile
+stack: React Native · React · Firebase
+time: Client project
+summary: A two-app rate board for a jewellery retailer — and an exercise in putting security where it actually belongs.
+plate: linear-gradient(150deg,#3d3110,#080907 68%)
+live: ""
+repo: ""
+selfInitiated: false
+---
+
+## The problem
+
+Pallav Jewellers publishes gold and silver rates that move through the day. Staff publish from a web dashboard; customers need the new figure on their phone within a second.
+
+Two applications, one Firestore backend, and no server in between. Both clients talk to Firestore directly, which means the security rules *are* the authorisation layer rather than a supplement to one — there is no API tier behind them to catch anything they let through.
+
+## The security finding
+
+That boundary mattered more than expected. The app required a login; the database did not. The shop's complete price history could be pulled with a single unauthenticated HTTP request — a competing jeweller needed a browser, not the app.
+
+Fixing it meant treating the rules as the real interface rather than the UI. Access control moved out of the client and into Firestore security rules, and a customer approval gate was built behind them: sign-ups land on a waiting screen until the shop approves them by hand from the dashboard, and the app moves to the rates on its own through a document listener, with no restart.
+
+## The chart problem
+
+The trend chart posed a subtler issue. The shop publishes irregularly — three times on a busy Saturday, not at all on Sunday — while the charting library spaces points by array index and never looks at time. Plotting raw publishes would draw a three-hour gap and a three-day gap identically, which is not a chart, it is a lie.
+
+Publishes are bucketed onto a fixed time grid, each bucket represented by its closing rate, and days with no publish carry the previous rate forward — which is what a customer would actually have paid.
+
+## What else is in it
+
+An offline-first cache so the app opens on real figures rather than a spinner when there is no connection. A purchase calculator with correct tola and troy-ounce conversion. And full Gujarati and Hindi translation — 255 strings across three languages through a hand-rolled translation layer, with no i18n dependency added.
+
+Rate history costs 0–3 Firestore reads per app open, through time-bucketed caching, delta fetches, and folding live updates into the cache instead of refetching.
+
+## Price alerts, and what they are not
+
+Alerts are evaluated client-side against the live Firestore listener, with push notification
+deliberately out of scope. A customer creating an alert writes a document to `customerAlerts` carrying
+their target price; their own app evaluates it inside the `rates/current` listener it already holds, and
+writes `status: 'triggered'` back when the price crosses. The dashboard reads that collection. No server,
+no scheduled job, no messaging dependency anywhere in the tree.
+
+Two limits worth stating plainly. Alerts only fire while the customer's app is open — there is no
+background delivery, so someone who closes the app misses the crossing. And the dashboard's alerts panel
+uses a one-shot `getDocs` read, so it needs a refresh, while the users panel uses `onSnapshot` and updates
+live. That inconsistency is real and is the next thing to fix.
+
+## The migration
+
+Android builds were blocked by an abandoned reCAPTCHA dependency in the Firebase JavaScript SDK. Moving to the native SDK unblocked them and moved phone sign-in onto Play Integrity attestation. That was 62 call sites across 8 files, and the bundle came down by 1.4 MB.
+
+## Stack
+
+**Customer app.** React Native 0.83 on React 19 and Expo SDK 55. React Navigation 7 for bottom tabs and
+stacks, Zustand 5 with its persist middleware for state, and AsyncStorage underneath the offline rate
+cache. Firebase through `@react-native-firebase` 26 — app, auth and firestore on the native SDK rather
+than the web one. Charts on react-native-chart-kit over react-native-svg. UI leans on
+`@expo/vector-icons`, expo-linear-gradient, react-native-gesture-handler, react-native-screens and
+react-native-safe-area-context. Builds run through EAS Build with expo-dev-client and
+expo-build-properties.
+
+**Admin dashboard.** React 19 on Vite 8, React Router 7, Recharts 3, ESLint 9, and the Firebase JS
+SDK 12 — which is the right choice here, because this half genuinely is a web app.
+
+Both halves are plain JavaScript. There is no TypeScript in this project and no `tsconfig.json` in
+either package; my TypeScript work is elsewhere.
+
+## Status
+
+Built for Pallav Jewellers. Live with the shop's customers.

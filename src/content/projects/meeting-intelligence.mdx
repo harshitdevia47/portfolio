@@ -1,0 +1,35 @@
+---
+title: Meeting Intelligence Platform
+year: "2025"
+order: 3
+role: Front-end
+stack: React 18 · Vite · MongoDB
+time: Employer project
+summary: A five-page dashboard automating transcription, speaker identification and summarisation of Teams recordings.
+plate: linear-gradient(150deg,#1c2a44,#080907 70%)
+selfInitiated: false
+---
+
+## The problem
+
+Meeting automation fails quietly. Transcription mislabels a speaker, the summary inherits the mistake, and nobody notices until the notes are already circulating. The fix is not a better model — it is an interface where correcting a speaker takes one click.
+
+## What I decided
+
+Make every automated stage inspectable and editable. Speaker identification in particular gets a first-class screen rather than a settings panel, because that is where errors are cheapest to catch.
+
+## What I built
+
+A React 18 and Vite multi-page dashboard integrating Recall.ai for capture and MongoDB for storage, with five feature areas routed through React Router v6: a meeting setup wizard, a real-time transcription pipeline tracker, the speaker identification module, a Teams meeting manager and an AI summarisation dashboard.
+
+Speaker identification combines audio playback with inline name editing, confidence scores and colour-coded avatars, so a wrong label is visible before it is read. The meeting manager is a calendar view with month navigation, attendee management and meeting link generation.
+
+Underneath sits a reusable component library — `GlassButton`, `StepWizard`, `StatusBadge`, `PipelineStep` and a collapsible sidebar — with a glassmorphism treatment and CSS micro-animations. Pipeline state persists in `sessionStorage`, so a page reload mid-run does not lose the tracker's position.
+
+## What I would measure
+
+Corrections per meeting on the speaker screen, and whether that number falls over time — it is the clearest read on whether the identification step is improving.
+
+## Status
+
+Built at my current employer, a product company in Bengaluru. Client and product names available on request.

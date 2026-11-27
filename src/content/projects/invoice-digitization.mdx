@@ -1,0 +1,33 @@
+---
+title: Invoice Digitization Dashboard
+year: "2024"
+order: 4
+role: Front-end
+stack: React · OCR APIs
+time: Employer project
+summary: Real-time preview of OCR-extracted invoice data, structured into something a person can actually check.
+plate: linear-gradient(150deg,#34193a,#080907 70%)
+selfInitiated: false
+---
+
+## The problem
+
+OCR output is technically correct and practically unreadable. Somebody still has to confirm that the total on the PDF matches the total in the field, and doing that across two windows is where the errors come from.
+
+## What I decided
+
+Put the source and the extraction side by side and update the preview as data arrives, so verification is a glance rather than a comparison exercise.
+
+## What I built
+
+A responsive React dashboard with a real-time preview of extracted invoice data, integrating OCR APIs to parse invoice PDFs and render structured, human-readable output. Built on React Hooks and a component-driven architecture so new document types slot in without touching the shell.
+
+Error handling, form validation and responsive behaviour got the same attention as the happy path — this is a screen people use all day, and the failure cases are the whole job. API integration was worked out jointly with the backend team.
+
+## What I would measure
+
+Fields corrected per invoice, and how long a document sits in review. Both should fall as the parser improves; if only the first falls, people have stopped checking.
+
+## Status
+
+Built at my current employer, a product company in Bengaluru. Client and product names available on request.
