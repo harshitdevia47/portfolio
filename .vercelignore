@@ -1,0 +1,9 @@
+/version-2
+/admin-app
+/resume
+/Harshit_*.pdf
+/CONTENT-NEEDED.md
+/.claude
+.env*
+node_modules
+.next
