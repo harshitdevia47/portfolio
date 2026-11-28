@@ -87,7 +87,7 @@ export const capabilities = [
 export const experience = [
   {
     company: "Product company, Bengaluru",
-    role: "Associate Software Engineer (Front-End Developer, April 2024 — July 2026)",
+    role: "Associate Software Engineer (Software Engineer, April 2024 — July 2026)",
     period: "April 2024 — Present",
     note: "Named on request. Five shipped applications, described as case studies on this site.",
     points: [
@@ -131,7 +131,7 @@ export const languages = ["English", "Hindi", "Gujarati"];
 
 export const resume = {
   facts: [
-    { label: "Role", value: "Associate Software Engineer, Bengaluru — since July 2026; Front-End Developer before that" },
+    { label: "Role", value: "Associate Software Engineer, Bengaluru — since July 2026; Software Engineer before that" },
     { label: "Stack", value: "React, Next.js, TypeScript, Node.js, Express, FastAPI, PostgreSQL, MongoDB, Redis, Flutter, React Native" },
     { label: "Data", value: "Python, Flask, scikit-learn, SQL, OCR and NLP integration" },
     { label: "Education", value: "MCA in Data Analytics, Jain University — CGPA 8.85/10" },
