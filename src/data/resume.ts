@@ -108,7 +108,7 @@ export const education = [
   {
     school: "S.S.S.D.I.I.T Gurukul College, Junagadh",
     award: "BCA in Data Science",
-    period: "March 2021 — March 2023",
+    period: "March 2020 — March 2023",
     note: "GPA 7.19/10 · Data Structures · OOP · Computer Networks · Web Technologies",
   },
 ];
